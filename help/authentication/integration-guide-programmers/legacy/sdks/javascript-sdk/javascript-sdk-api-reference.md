@@ -22,7 +22,7 @@ ht-degree: 0%
 
 ## Référence d’API {#api-reference}
 
-Ces fonctions lancent des demandes d’interaction avec un MVPD. Tous les appels sont asynchrones ; vous devez implémenter des [rappels](#callbacks) pour gérer les réponses :
+Ces fonctions lancent des demandes d’interaction avec un MVPD. Tous les appels sont asynchrones ; vous devez implémenter [des rappels](#callbacks) pour gérer les réponses :
 
 - [setRequestor()](#setReq)
 - [getAuthorization()](#getAuthZ)
@@ -37,20 +37,20 @@ Ces fonctions lancent des demandes d’interaction avec un MVPD. Tous les appels
 
 ## setRequestor (inRequestorID, points d’entrée, options){#setrequestor(inRequestorID,endpoints,options)}
 
-**Description :** identifie le site d’où proviennent les requêtes.  Vous devez effectuer cet appel avant tout autre appel API dans une session de communication.
+**Description :** Identifie le site d&#39;où proviennent les requêtes.  Vous devez effectuer cet appel avant tout autre appel API dans une session de communication.
 
-**Paramètres:**
+**Paramètres :**
 
 - *inRequestorID* - Identifiant unique attribué par Adobe au site d’origine lors de l’enregistrement.
 
-- *endpoints* - Ce paramètre est facultatif. Il peut s’agir de l’une des valeurs suivantes :
+- *points d’entrée* - Ce paramètre est facultatif. Il peut s’agir de l’une des valeurs suivantes :
 
-  - Un tableau qui vous permet de spécifier des points d’entrée pour les services d’authentification et d’autorisation fournis par Adobe (différentes instances peuvent être utilisées à des fins de débogage). Si plusieurs URL sont fournies, la liste MVPD est composée des points d’entrée de tous les fournisseurs de services. Chaque MVPD est associé au fournisseur de services le plus rapide, c’est-à-dire le fournisseur qui a répondu en premier et qui prend en charge ce MVPD. Par défaut (si aucune valeur n’est spécifiée), le fournisseur Adobe est utilisé (<http://sp.auth.adobe.com/>).
+  - Un tableau qui vous permet de spécifier des points d’entrée pour les services d’authentification et d’autorisation fournis par Adobe (différentes instances peuvent être utilisées à des fins de débogage). Si plusieurs URL sont fournies, la liste MVPD est composée des points d’entrée de tous les fournisseurs de services. Chaque MVPD est associé au fournisseur de services le plus rapide, c’est-à-dire le fournisseur qui a répondu en premier et qui prend en charge ce MVPD. Par défaut (si aucune valeur n&#39;est spécifiée), le fournisseur Adobe est utilisé (<http://sp.auth.adobe.com/>).
 
   Exemple :
   - `setRequestor("IFC", ["http://sp.auth-dev.adobe.com/adobe-services"])`
 
-- *options* - Objet JSON contenant la valeur de l’ID d’application, la valeur de l’ID de visiteur sans actualisation (déconnexion en arrière-plan) et les paramètres MVPD (iFrame). Toutes les valeurs sont facultatives.
+- *options* - Objet JSON contenant la valeur de l’ID d’application, les paramètres sans actualisation de la valeur de l’ID de visiteur (déconnexion en arrière-plan) et les paramètres MVPD (iFrame). Toutes les valeurs sont facultatives.
   1. S’il est spécifié, l’identifiant visiteur Experience Cloud est signalé sur tous les appels réseau effectués par la bibliothèque. La valeur peut être utilisée ultérieurement pour les rapports d’analyse avancée.
   2. Si l’identifiant unique de l’application est spécifié -`applicationId` - la valeur sera ajoutée à tous les appels suivants effectués par l’application dans le cadre de l’en-tête HTTP X-Device-Info. Cette valeur peut être récupérée ultérieurement à partir des rapports [ESM](/help/authentication/integration-guide-programmers/features-premium/esm/entitlement-service-monitoring-overview.md) à l’aide de la requête appropriée.
 
@@ -65,7 +65,7 @@ Ces fonctions lancent des demandes d’interaction avec un MVPD. Tous les appels
   })
 ```
 
-- Le programmeur peut remplacer les paramètres MVPD configurés dans l’authentification Adobe Pass, en spécifiant si un iFrame est requis ou non pour la connexion (clé *iFrameRequired*) et les dimensions iFrame (clés *iFrameWidth* et *iFrameHeight*). L’objet JSON possède le modèle suivant :
+- Le programmeur peut remplacer les paramètres MVPD configurés dans l&#39;authentification Adobe Pass, en spécifiant si un iFrame est requis ou non pour la connexion (clé *iFrameRequired*) et les dimensions iFrame (clés *iFrameWidth* et *iFrameHeight*). L’objet JSON possède le modèle suivant :
 
 ```JSON
     {  
@@ -89,10 +89,10 @@ Ces fonctions lancent des demandes d’interaction avec un MVPD. Tous les appels
 ```
 
 
-Toutes les clés de niveau supérieur dans le modèle ci-dessus sont facultatives et ont des valeurs par défaut (*backgroundLogin*, *backgroundLogut* sont false par défaut et mvpdConfig est null, ce qui signifie qu’aucun paramètre MVPD n’est remplacé).
+Toutes les clés de niveau supérieur dans le modèle ci-dessus sont facultatives et ont des valeurs par défaut (*backgroundLogin*, *backgroundLogut* sont fausses par défaut et mvpdConfig est nul - ce qui signifie qu’aucun paramètre MVPD n’est remplacé).
 
 
-- **Remarque** : la spécification de valeurs/types non valides pour les paramètres ci-dessus entraîne un comportement non défini.
+- **Remarque** : la spécification de valeurs/types non valides pour les paramètres ci-dessus entraînera un comportement non défini.
 
 
 
@@ -125,11 +125,11 @@ Voici un exemple de configuration pour le scénario suivant : activation de la c
 
 ## getAuthorization(inResourceID, redirect_url) {#getauthorization(inresourceid,redirect_url)}
 
-**Description :** demande l’autorisation pour la ressource spécifiée. Chaque fois qu’un client ou une cliente tente d’accéder à une ressource autorisable, appelez cette fonction pour obtenir un jeton d’autorisation de courte durée auprès de l’activateur d’accès. Les identifiants de ressource sont convenus avec le MVPD qui fournit l’autorisation.
+**Description :** demande une autorisation pour la ressource spécifiée. Chaque fois qu’un client ou une cliente tente d’accéder à une ressource autorisable, appelez cette fonction pour obtenir un jeton d’autorisation de courte durée auprès de l’activateur d’accès. Les identifiants de ressource sont convenus avec le MVPD qui fournit l’autorisation.
 
 Utilise le jeton d’authentification mis en cache pour le client actuel. Si aucun jeton de ce type n’est trouvé, commence d’abord le processus d’authentification, puis continue avec l’autorisation.
 
-**Paramètres:**
+**Paramètres :**
 
 - `inResourceID` - Identifiant de la ressource pour laquelle l’utilisateur demande une autorisation.
 - `redirect_url` - Fournissez éventuellement une URL de redirection, de sorte que le processus d’autorisation de MVPD renvoie l’utilisateur à cette page plutôt qu’à la page à partir de laquelle l’autorisation a été lancée.
@@ -149,11 +149,11 @@ Utilise le jeton d’authentification mis en cache pour le client actuel. Si auc
 
 ## getAuthentication(redirect_url) {#getauthentication(redirect_url}
 
-**Description :** demande l’authentification pour le client actuel. Généralement appelé en réponse à un clic sur un bouton de connexion. Recherche un jeton d’authentification mis en cache pour le client actuel. Si aucun jeton de ce type n’est trouvé, lance le processus d’authentification. Cela appelle la boîte de dialogue de sélection du fournisseur par défaut ou personnalisée, puis utilise le fournisseur sélectionné pour le rediriger vers l’interface de connexion de MVPD.
+**Description :** demande une authentification pour le client actuel. Généralement appelé en réponse à un clic sur un bouton de connexion. Recherche un jeton d’authentification mis en cache pour le client actuel. Si aucun jeton de ce type n’est trouvé, lance le processus d’authentification. Cela appelle la boîte de dialogue de sélection du fournisseur par défaut ou personnalisée, puis utilise le fournisseur sélectionné pour le rediriger vers l’interface de connexion de MVPD.
 
-En cas de réussite, crée et stocke un jeton d’authentification pour l’utilisateur. Si l’authentification échoue, le fournisseur renvoie un message d’erreur approprié à votre rappel [setAuthenticationStatus()](#setauthenticationstatusisauthenticated-errorcode).
+En cas de réussite, crée et stocke un jeton d’authentification pour l’utilisateur. Si l&#39;authentification échoue, le fournisseur renvoie un message d&#39;erreur approprié à votre rappel [setAuthenticationStatus()](#setauthenticationstatusisauthenticated-errorcode).
 
-**Paramètres:**
+**Paramètres :**
 
 - redirect_url - Fournissez éventuellement une URL de redirection, de sorte que le processus d’authentification MVPD renvoie l’utilisateur à cette page plutôt qu’à la page à partir de laquelle l’authentification a été lancée.
 
@@ -167,7 +167,7 @@ En cas de réussite, crée et stocke un jeton d’authentification pour l’util
 
 ## checkAuthN {#checkauthn}
 
-**Description :** vérifie le statut d’authentification actuel du client actuel.  Non associé à une interface utilisateur.
+**Description :** vérifie le statut d&#39;authentification actuel du client actuel.  Non associé à une interface utilisateur.
 
 **Rappels déclenchés :** [setAuthentcationStatus()](#setauthenticationstatusisauthenticated-errorcode)
 
@@ -179,13 +179,13 @@ En cas de réussite, crée et stocke un jeton d’authentification pour l’util
 
 ## checkAuthorization(inResourceID) {#checkauthorization(inresourceid)}
 
-**Description :** cette méthode est utilisée par l’application pour vérifier le statut d’autorisation du client actuel et de la ressource donnée. Il commence par vérifier d’abord le statut de l’authentification. Si elle n’est pas authentifiée, le rappel tokenRequestFailed() est déclenché et la méthode se ferme. Si l’utilisateur est authentifié, cela déclenche également le flux d’autorisation. Voir les détails sur la méthode [getAuthorization()]&#x200B;(#getAuthZ.
+**Description :** Cette méthode est utilisée par l’application pour vérifier le statut d’autorisation du client actuel et de la ressource donnée. Il commence par vérifier d’abord le statut de l’authentification. Si elle n’est pas authentifiée, le rappel tokenRequestFailed() est déclenché et la méthode se ferme. Si l’utilisateur est authentifié, cela déclenche également le flux d’autorisation. Voir les détails sur la méthode [getAuthorization()]&#x200B;(#getAuthZ.
 
 >[!TIP]
 >
-> **À l’aide des fonctions de vérification de statut** il n’est pas nécessaire de vérifier le statut de l’authentification ou de l’autorisation avant de demander l’autorisation. Vous pouvez appeler ces fonctions, par exemple, pour mettre à jour votre propre affichage d’état. Ne les utilisez pas lorsque vous avez besoin d’une interaction utilisateur.
+> **À l&#39;aide des fonctions check-status** il n&#39;est pas nécessaire de vérifier le statut de l&#39;authentification ou de l&#39;autorisation avant de demander l&#39;autorisation. Vous pouvez appeler ces fonctions, par exemple, pour mettre à jour votre propre affichage d’état. Ne les utilisez pas lorsque vous avez besoin d’une interaction utilisateur.
 
-**Paramètres:**
+**Paramètres :**
 
 - `inResourceID` - Identifiant de la ressource pour laquelle l’utilisateur demande une autorisation.
 
@@ -197,12 +197,12 @@ En cas de réussite, crée et stocke un jeton d’authentification pour l’util
 
 ## checkPreauthorizedResources(resources) {#checkPreauthorizedResources(resources)}
 
-**Description :** demande le statut d’autorisation de « contrôle en amont » pour une liste de
+**Description :** demande le statut d&#39;autorisation de contrôle en amont pour une liste de
 ressources.
 
-**Paramètres:**
+**Paramètres :**
 
-- *resources* : le paramètre resources est un tableau de ressources pour lequel l’autorisation doit être vérifiée. Chaque élément de la liste doit être une chaîne représentant l’identifiant de la ressource. L’ID de ressource est soumis aux mêmes limitations que l’ID de ressource dans l’appel `getAuthorization()`, c’est-à-dire qu’il s’agit d’une valeur convenue entre le programmeur et le MVPD, ou d’un fragment RSS de média.
+- *resources* : le paramètre resources est un tableau de ressources pour lequel l&#39;autorisation doit être vérifiée. Chaque élément de la liste doit être une chaîne représentant l’identifiant de la ressource. L’ID de ressource est soumis aux mêmes limitations que l’ID de ressource dans l’appel `getAuthorization()`, c’est-à-dire qu’il s’agit d’une valeur convenue entre le programmeur et le MVPD, ou d’un fragment RSS de média.
 
 </br>
 
@@ -211,11 +211,11 @@ ressources.
 Cette variante d’API est disponible à partir de la version 4.0 de JS SDK
 
 
-**Paramètres:**
+**Paramètres :**
 
-- *resources* : le paramètre resources est un tableau de ressources pour lequel l’autorisation doit être vérifiée. Chaque élément de la liste doit être une chaîne représentant l’identifiant de la ressource. L’ID de ressource est soumis aux mêmes limitations que l’ID de ressource dans l’appel `getAuthorization()`, c’est-à-dire qu’il s’agit d’une valeur convenue entre le programmeur et le MVPD, ou d’un fragment RSS de média.
+- *resources* : le paramètre resources est un tableau de ressources pour lequel l&#39;autorisation doit être vérifiée. Chaque élément de la liste doit être une chaîne représentant l’identifiant de la ressource. L’ID de ressource est soumis aux mêmes limitations que l’ID de ressource dans l’appel `getAuthorization()`, c’est-à-dire qu’il s’agit d’une valeur convenue entre le programmeur et le MVPD, ou d’un fragment RSS de média.
 
-- *cache* : permet de spécifier si le cache interne doit être utilisé lors de la recherche de ressources préautorisées. Ce paramètre est facultatif, il est défini par défaut sur **true**. Si le paramètre est true, le comportement est identique à celui de l’API ci-dessus, ce qui signifie que les appels suivants à cette fonction utiliseront un cache interne pour résoudre la ressource préautorisée. La transmission de **false** pour ce paramètre désactive le cache interne, ce qui entraîne un appel au serveur chaque fois que l’API **checkPreauthorizedResources** est appelée.
+- *cache* : s’il faut utiliser le cache interne lors de la recherche de ressources préautorisées. Il s&#39;agit d&#39;un paramètre facultatif, défini par défaut sur **true**. Si le paramètre est true, le comportement est identique à celui de l’API ci-dessus, ce qui signifie que les appels suivants à cette fonction utiliseront un cache interne pour résoudre la ressource préautorisée. La transmission de **false** pour ce paramètre désactive le cache interne, ce qui entraîne un appel au serveur chaque fois que l&#39;API **checkPreauthorizedResources** est appelée.
 
 **Rappels déclenchés :** [preauthorizedResources()](#preauthorizedresourcesauthorizedresources-preauthorizedresourcesauthorizedresources)
 
@@ -231,22 +231,22 @@ Cette variante d’API est disponible à partir de la version 4.0 de JS SDK
 Il existe deux types de métadonnées :
 
 - **Statique** (TTL de jeton d’authentification, TTL de jeton d’autorisation et ID d’appareil)
-- **Métadonnées utilisateur** (cela inclut les informations spécifiques à l’utilisateur ou à l’utilisatrice transmises par le MVPD à l’appareil de l’utilisateur ou de l’utilisatrice pendant les flux d’authentification et/ou d’autorisation)
+- **Métadonnées utilisateur** (cela inclut les informations spécifiques à l’utilisateur qui sont transmises du MVPD à l’appareil de l’utilisateur pendant les flux d’authentification et/ou d’autorisation)
 
-**Informations supplémentaires :** [Métadonnées utilisateur](#UserMetadata)
+**Informations Supplémentaires :** [Métadonnées Utilisateur](#UserMetadata)
 
-**Paramètres:**
+**Paramètres :**
 
-- *key* : identifiant qui spécifie les métadonnées demandées :
+- *key* : ID spécifiant les métadonnées demandées :
   - Si la clé est `"TTL_AUTHN",`, la requête est effectuée pour obtenir le délai d’expiration du jeton d’authentification.
 
   - Si la clé est `"TTL_AUTHZ"` et que params est un tableau contenant l’ID de ressource sous la forme d’une chaîne, la requête est exécutée pour obtenir le délai d’expiration du jeton d’autorisation associé à la ressource spécifiée.
 
   - Si la clé est `"DEVICEID"`, la requête est effectuée pour obtenir l’identifiant d’appareil actuel. Notez que cette fonctionnalité est désactivée par défaut et les programmeurs doivent contacter Adobe pour plus d’informations sur l’activation et les frais.
 
-  - Si la clé figure dans la liste suivante des types de métadonnées utilisateur, un objet JSON contenant les métadonnées utilisateur correspondantes est envoyé à la fonction de rappel [`setMetadataStatus()`](#setmetadatastatuskey-encrypted-data-setmetadatastatuskeyencrypteddata) :
+  - Si la clé figure dans la liste suivante des types de métadonnées d’utilisateur, un objet JSON contenant les métadonnées d’utilisateur correspondantes est envoyé à la fonction de rappel [`setMetadataStatus()`](#setmetadatastatuskey-encrypted-data-setmetadatastatuskeyencrypteddata) :
 
-  - `"zip"` - Code postal
+  - `"zip"` - Code Postal
 
   - `"encryptedZip"` - Code Postal Chiffré
 
@@ -262,7 +262,7 @@ Il existe deux types de métadonnées :
 
   - `"encryptedZip"` - Code postal chiffré
 
-  - `"typeID"` - Indicateur identifiant si le compte utilisateur est un compte principal/secondaire
+  - `"typeID"` - Indicateur qui identifie si le compte utilisateur est un compte principal/secondaire
 
   - `"primaryOID"` - Identifiant du ménage
 
@@ -270,9 +270,9 @@ Il existe deux types de métadonnées :
 
   - `"acctID"` - ID de compte
 
-  - `"acctParentID"` - ID parent du compte
+  - `"acctParentID"` - ID du parent du compte
 
-  **Remarque** : les métadonnées d’utilisateur réellement disponibles pour un programmeur dépendent de ce qu’un MVPD rend disponible.  Consultez [Métadonnées utilisateur](#UserMetadata) pour obtenir la liste actuelle des métadonnées utilisateur disponibles.
+  **Remarque** : les métadonnées d&#39;utilisateur réellement disponibles pour un programmeur dépendent de ce qu&#39;un MVPD rend disponible.  Consultez [Métadonnées utilisateur](#UserMetadata) pour obtenir la liste actuelle des métadonnées utilisateur disponibles.
 
 
 Par exemple :
@@ -307,10 +307,10 @@ Par exemple :
 
 ## setSelectedProvider(providerid) {#setSelectedProvider}
 
-**Description :** appelez cette fonction lorsque l’utilisateur a sélectionné un MVPD dans l’interface utilisateur de sélection de fournisseur afin d’envoyer la sélection de fournisseur à Access Enabler ou appelez cette fonction avec un paramètre null au cas où l’utilisateur aurait ignoré l’interface utilisateur de sélection de fournisseur sans sélectionner de fournisseur.
+**Description :** Appelez cette fonction lorsque l’utilisateur a sélectionné un MVPD dans l’interface utilisateur de sélection de fournisseur afin d’envoyer la sélection de fournisseur à Access Enabler ou appelez cette fonction avec un paramètre null au cas où l’utilisateur aurait ignoré l’interface utilisateur de sélection de fournisseur sans sélectionner de fournisseur.
 
 **Rappels
-triggered:**[&#x200B; setAuthentcationStatus()](#setauthenticationstatusisauthenticated-errorcode), [sendTrackingData()](#sendtrackingdatatrackingeventtype-trackingdata-sendtrackingdatatrackingeventtypetrackingdata)
+déclenché :**[ setAuthentcationStatus()](#setauthenticationstatusisauthenticated-errorcode), [sendTrackingData()](#sendtrackingdatatrackingeventtype-trackingdata-sendtrackingdatatrackingeventtypetrackingdata)
 
 </br>
 
@@ -325,7 +325,7 @@ triggered:**[&#x200B; setAuthentcationStatus()](#setauthenticationstatusisauthen
 Cette fonction est asynchrone et renvoie son résultat à votre fonction de rappel `selectedProvider()`.
 
 - **MVPD** MVPD actuellement sélectionné ou valeur nulle si aucun MVPD n’a été sélectionné.
-- **AE_State** résultat de l’authentification pour le client actuel : « Nouvel utilisateur », « Utilisateur non authentifié » ou « Utilisateur authentifié »
+- **AE_State** Résultat de l’authentification pour le client actuel : « Nouvel utilisateur », « Utilisateur non authentifié » ou « Utilisateur authentifié »
 
 **Rappels déclenchés :** [selectedProvider()](#getselectedprovider-getselectedprovider)
 
@@ -337,7 +337,7 @@ Cette fonction est asynchrone et renvoie son résultat à votre fonction de rapp
 
 ## déconnexion {#logout}
 
-**Description :** déconnecte le client actuel, effaçant toutes les informations d’authentification et d’autorisation de cet utilisateur. Supprime tous les jetons authN et authZ du système du client.
+**Description :** Déconnecte le client actuel, effaçant toutes les informations d&#39;authentification et d&#39;autorisation de cet utilisateur. Supprime tous les jetons authN et authZ du système du client.
 
 **Rappels déclenchés :** [setAuthentcationStatus()](#setauthenticationstatusisauthenticated-errorcode)
 </br>
@@ -366,7 +366,7 @@ Vous devez implémenter ces rappels pour gérer les réponses à vos appels de r
 
 ## eligibilityLoaded() {#entitlementLoaded}
 
-**Description :** déclenché lorsque l’activateur d’accès a terminé l’initialisation et est prêt à recevoir des requêtes. Mettez en œuvre ce rappel pour savoir quand vous pouvez commencer la communication avec l’API Access Enabler.
+**Description :** Déclenché lorsque l&#39;activateur d&#39;accès a terminé l&#39;initialisation et est prêt à recevoir des requêtes. Mettez en œuvre ce rappel pour savoir quand vous pouvez commencer la communication avec l’API Access Enabler.
 </br>
 
 [Haut de la page](#top)
@@ -375,11 +375,11 @@ Vous devez implémenter ces rappels pour gérer les réponses à vos appels de r
 
 ## setConfig(configXML) {#setconfig(configXML)}
 
-**Description :** implémentez ce rappel pour recevoir les informations de configuration et la liste MVPD.
+**Description :** Implémentez ce rappel pour recevoir les informations de configuration et la liste MVPD.
 
-**Paramètres:**
+**Paramètres :**
 
-- *configXML* : objet xml contenant la configuration du DEMANDEUR actif, y compris la liste MVPD.
+- *configXML* : objet xml contenant la configuration du DEMANDEUR actuel, y compris la liste MVPD.
 
 
 **Déclenché par :** [setRequestor()](#setrequestor-inrequestorid-endpoints-optionssetreq)
@@ -392,9 +392,9 @@ Vous devez implémenter ces rappels pour gérer les réponses à vos appels de r
 
 ## displayProviderDialog(providers) {#displayproviderdialog(providers)}
 
-**Description :** implémentez ce rappel pour appeler votre propre interface utilisateur personnalisée de sélection de fournisseur. Votre boîte de dialogue doit utiliser le nom d’affichage (et le logo facultatif) pour indiquer les choix du client ou de la cliente. Lorsque le client a fait un choix et a ignoré la boîte de dialogue, envoyez l’identifiant associé au fournisseur choisi dans l’appel à *setSelectedProvider()*.
+**Description :** Implémentez ce rappel pour appeler votre propre interface utilisateur de sélection de fournisseur personnalisée. Votre boîte de dialogue doit utiliser le nom d’affichage (et le logo facultatif) pour indiquer les choix du client ou de la cliente. Lorsque le client a fait un choix et a ignoré la boîte de dialogue, envoyez l’ID associé au fournisseur choisi dans l’appel à *setSelectedProvider()*.
 
-**Paramètres:**
+**Paramètres :**
 
 - *providers* - Tableau d’objets représentant les fichiers MVPD demandés :
 
@@ -414,9 +414,9 @@ Vous devez implémenter ces rappels pour gérer les réponses à vos appels de r
 
 ## createIFrame(inWidth, inHeight) {#createIFrame(inWidth,inHeight)}
 
-**Description :** implémentez ce rappel si l’utilisateur a sélectionné un MVPD qui nécessite un iFrame pour afficher l’interface utilisateur de sa page de connexion d’authentification.
+**Description :** Implémentez ce rappel si l&#39;utilisateur a sélectionné un MVPD qui nécessite un iFrame pour afficher son interface utilisateur de page de connexion d&#39;authentification.
 
-**Déclenché par :**&#x200B;[&#x200B; setSelectedProvider()](#setselectedproviderproviderid-setselectedprovider)
+**Déclenché par :**[ setSelectedProvider()](#setselectedproviderproviderid-setselectedprovider)
 
 </br> [Haut de la page](#top)
 
@@ -424,14 +424,14 @@ Vous devez implémenter ces rappels pour gérer les réponses à vos appels de r
 
 ## setAuthenticationStatus(isAuthenticated, errorCode) {#set-authn-status-isauthn-error}
 
-**Description :** implémentez ce rappel pour recevoir le statut d’authentification (1=authentifié ou 0=non authentifié) et un message d’erreur descriptif si une erreur s’est produite lors de la tentative de détermination du statut d’authentification (chaîne vide à la fin de la vérification).
+**Description :** Implémentez ce rappel pour recevoir le statut d&#39;authentification (1=authentifié ou 0=non authentifié) et un message d&#39;erreur descriptif si une erreur s&#39;est produite lors de la tentative de détermination du statut d&#39;authentification (chaîne vide à la fin de la vérification).
 
 >[!NOTE]
 > 
->Si vous utilisez le système actuel, [Rapports d’erreur avancés](/help/authentication/integration-guide-programmers/legacy/error-reporting/error-reporting.md), vous pouvez ignorer le paramètre errorCode envoyé à cette fonction.  Toutefois, l’indicateur isAuthenticated est toujours utile pour suivre le statut d’authentification d’un utilisateur dans le flux des droits
+>Si vous utilisez le système actuel de [Rapports d&#39;erreurs avancés](/help/authentication/integration-guide-programmers/legacy/error-reporting/error-reporting.md), vous pouvez ignorer le paramètre errorCode envoyé à cette fonction.  Toutefois, l’indicateur isAuthenticated est toujours utile pour suivre le statut d’authentification d’un utilisateur dans le flux des droits
 
 
-**Paramètres:**
+**Paramètres :**
 
 - *isAuthenticated* - Fournit le statut d’authentification : 1 (authentifié) ou 0 (non authentifié).
 - *errorCode* - Toute erreur survenue lors de la détermination du statut d’authentification. Chaîne vide si aucune.
@@ -449,9 +449,9 @@ Vous devez implémenter ces rappels pour gérer les réponses à vos appels de r
 
 >[!CAUTION]
 >
->Le type d’appareil et le système d’exploitation sont dérivés à l’aide d’une bibliothèque Java publique (<http://java.net/projects/user-agent-utils>) et de la chaîne de l’agent utilisateur. Notez que ces informations ne sont fournies qu’à titre indicatif pour ventiler les mesures opérationnelles en catégories d’appareils, mais qu’Adobe ne peut assumer aucune responsabilité pour les résultats incorrects. Veuillez utiliser la nouvelle fonctionnalité en conséquence.
+>Le type d&#39;appareil et le système d&#39;exploitation sont dérivés de l&#39;utilisation d&#39;une bibliothèque Java publique (<http://java.net/projects/user-agent-utils>) et de la chaîne de l&#39;agent utilisateur. Notez que ces informations ne sont fournies qu’à titre indicatif pour ventiler les mesures opérationnelles en catégories d’appareils, mais qu’Adobe ne peut assumer aucune responsabilité pour les résultats incorrects. Veuillez utiliser la nouvelle fonctionnalité en conséquence.
 
-**Description :** implémentez ce rappel pour recevoir les données de suivi lorsque des événements spécifiques se produisent. Vous pouvez l’utiliser, par exemple, pour suivre le nombre d’utilisateurs qui se sont connectés avec les mêmes informations d’identification. Le tracking n’est actuellement pas configurable. Avec Adobe Pass Authentication 1.6, `sendTrackingData()` signale également les informations sur l’appareil, le client Access Enabler et le type de système d’exploitation. Le rappel `sendTrackingData()` reste rétrocompatible.
+**Description :** Implémentez ce rappel pour recevoir les données de suivi lorsque des événements spécifiques se produisent. Vous pouvez l’utiliser, par exemple, pour suivre le nombre d’utilisateurs qui se sont connectés avec les mêmes informations d’identification. Le tracking n’est actuellement pas configurable. Avec Adobe Pass Authentication 1.6, `sendTrackingData()` signale également des informations sur l’appareil, le client Access Enabler et le type de système d’exploitation. Le rappel `sendTrackingData()` reste rétrocompatible.
 
 - Valeurs possibles pour le type d’appareil :
   - ordinateur
@@ -511,7 +511,7 @@ Les données sont spécifiques à chaque type d’événement :
 
 ## setToken(inRequestedResourceID, inToken) {#setToken(inRequestedResourceID,inToken)}
 
-**Description :** implémentez ce rappel pour recevoir le jeton de média de courte durée (inToken) et l’identifiant de la ressource (inRequestedResourceID) pour laquelle une demande d’autorisation ou une demande de vérification d’autorisation a été effectuée et s’est terminée avec succès.
+**Description :** Implémentez ce rappel pour recevoir le jeton de média de courte durée (inToken) et l’identifiant de la ressource (inRequestedResourceID) pour laquelle une demande d’autorisation ou une demande de vérification d’autorisation a été effectuée et s’est terminée avec succès.
 
 **Déclenché par :** [checkAuthorization()](#checkAuthZ), [getAuthorization()](#getAuthZ)
 </br>
@@ -522,17 +522,17 @@ Les données sont spécifiques à chaque type d’événement :
 
 ## tokenRequestFailed(inRequestedResourceID, inRequestErrorCode, inRequestDetailedErrorMessage) {#token-request-failed-error-msg}
 
-**Description :** implémentez ce rappel pour qu’il soit signalé lorsqu’une demande d’autorisation ou de vérification d’autorisation a échoué. Peut éventuellement être utilisé par un MVPD pour fournir un message personnalisé à afficher par le programmeur.
+**Description :** Implémentez ce rappel à signaler lorsqu&#39;une demande d&#39;autorisation ou de vérification d&#39;autorisation a échoué. Peut éventuellement être utilisé par un MVPD pour fournir un message personnalisé à afficher par le programmeur.
 
 >[!IMPORTANT]
 >
 >Cette fonction de rappel fait partie de l’ancien système de rapports d’erreurs d’authentification d’Adobe Pass d’origine. Elle est conservée à des fins de rétrocompatibilité, mais il n’est pas nécessaire d’utiliser cette fonction si vous avez implémenté vos propres rappels à l’aide du système avancé de rapports d’erreurs actuel. Le nouveau système de rapport d’erreur fournit des informations plus détaillées sur les raisons de l’échec d’une autorisation (ou d’une autre opération), ainsi que des pistes d’action suggérées pour chaque type d’erreur ou d’avertissement.
 
-**Paramètres:**
+**Paramètres :**
 
-- *inRequestedResourceID* - Chaîne fournissant l’identifiant de ressource utilisé dans la demande d’autorisation.
-- *inRequestErrorCode* - Chaîne qui affiche le code d’erreur d’authentification Adobe Pass, indiquant la raison de l’échec. Les valeurs possibles sont « Erreur d’utilisateur non authentifié » et « Erreur d’utilisateur non autorisé ». Pour plus d’informations, consultez la section « Codes d’erreur de rappel » ci-dessous.
-- *inRequestDetailedErrorMessage* - Chaîne descriptive supplémentaire pouvant être affichée. Si cette chaîne descriptive n’est disponible pour aucune raison, l’authentification Adobe Pass envoie une chaîne vide **(«  »)**.  Il peut être utilisé par un MVPD pour transmettre des messages d’erreur personnalisés ou des messages liés aux ventes. Par exemple, si l’autorisation d’accès à une ressource est refusée à un abonné, le MVPD peut répondre avec une `*inRequestDetailedErrorMessage*` telle que : **« Vous n’avez actuellement pas accès à ce canal dans votre package. Si vous souhaitez mettre à niveau votre package, cliquez sur \*here\*.«** Le message est transmis par l’authentification Adobe Pass via ce rappel au site du programmeur. Le programmeur a alors la possibilité de l’afficher ou de l’ignorer. L’authentification Adobe Pass peut également utiliser `*inRequestDetailedErrorMessage*` pour informer le programmeur de la condition qui a pu entraîner une erreur. Par exemple, **« Une erreur réseau s’est produite lors de la communication avec le service d’autorisation du fournisseur ».**
+- *inRequestedResourceID* - Chaîne fournissant l’ID de ressource utilisé dans la demande d’autorisation.
+- *inRequestErrorCode* - Chaîne qui affiche le code d’erreur d’authentification Adobe Pass, indiquant la raison de l’échec. Les valeurs possibles sont « Erreur de l’utilisateur non authentifié » et « Erreur de l’utilisateur non autorisé ». Pour plus d’informations, consultez « Codes d’erreur de rappel » ci-dessous.
+- *inRequestDetailedErrorMessage* - Chaîne descriptive supplémentaire pouvant être affichée. Si cette chaîne descriptive n’est disponible pour aucune raison, l’authentification Adobe Pass envoie une chaîne vide **(«  »)**.  Il peut être utilisé par un MVPD pour transmettre des messages d’erreur personnalisés ou des messages liés aux ventes. Par exemple, si l’autorisation d’une ressource est refusée à un abonné, le MVPD peut répondre avec un `*inRequestDetailedErrorMessage*` tel que : **« Vous n’avez actuellement pas accès à ce canal dans votre package. Si vous souhaitez mettre à niveau votre package, cliquez sur \*here\*.«** Le message est transmis par l’authentification Adobe Pass via ce rappel au site du programmeur. Le programmeur a alors la possibilité de l’afficher ou de l’ignorer. L&#39;authentification Adobe Pass peut également utiliser `*inRequestDetailedErrorMessage*` pour informer le programmeur de la condition qui a pu entraîner une erreur. Par exemple, **« Une erreur réseau s&#39;est produite lors de la communication avec le service d&#39;autorisation du fournisseur ».**
 
 
 
@@ -548,7 +548,7 @@ Les données sont spécifiques à chaque type d’événement :
 
 **Description :** rappel déclenché par Access Enabler qui fournit la liste des ressources autorisées renvoyée après un appel à `checkPreauthorizedResources()`.
 
-**Paramètres:**
+**Paramètres :**
 
 - *authorizedResources* : liste des ressources autorisées.
 
@@ -561,15 +561,15 @@ Les données sont spécifiques à chaque type d’événement :
 
 ## setMetadataStatus(key, encrypted, data) {#setMetadataStatus(key,encrypted,data)}
 
-**Description :** rappel déclenché par l’activateur d’accès qui fournit les métadonnées demandées par le biais d’un appel `getMetadata()`.
+**Description :** rappel déclenché par Access Enabler qui fournit les métadonnées demandées via un appel `getMetadata()`.
 
-**Informations supplémentaires :** [Métadonnées utilisateur](#userMetadata)
+**Informations Supplémentaires :** [Métadonnées Utilisateur](#userMetadata)
 
-**Paramètres:**
+**Paramètres :**
 
-- *key (chaîne)* : clé des métadonnées pour lesquelles la requête a été effectuée.
+- *key (String)* : clé des métadonnées pour lesquelles la requête a été effectuée.
 - *chiffré (booléen)* : indicateur qui signale si la « valeur » est chiffrée ou non. Si cette valeur est définie sur « true », « value » est une représentation chiffrée par le Web JSON de la valeur réelle.
-- *data (objet JSON)* : objet JSON avec la représentation des métadonnées.Pour les requêtes simples (&#39;`TTL_AUTHN`&#39;, &#39;`TTL_AUTHZ`&#39;, &#39;`DEVICEID`&#39;), le résultat est une chaîne (représentant la TTL d&#39;authentification, la TTL d&#39;autorisation ou l&#39;ID d&#39;appareil). Dans le cas d’une requête de métadonnées utilisateur, le résultat peut être un objet primitif ou JSON représentant la payload des métadonnées. La structure réelle des objets de métadonnées d’utilisateur JSON est similaire à ce qui suit :
+- *data (objet JSON)* : objet JSON avec la représentation des métadonnées.Pour les requêtes simples (« `TTL_AUTHN` », « `TTL_AUTHZ` », « `DEVICEID` »), le résultat est une chaîne (représentant la TTL d’authentification, la TTL d’autorisation ou l’ID d’appareil). Dans le cas d’une requête de métadonnées utilisateur, le résultat peut être un objet primitif ou JSON représentant la payload des métadonnées. La structure réelle des objets de métadonnées d’utilisateur JSON est similaire à ce qui suit :
 
 ```JSON
     {
@@ -612,10 +612,10 @@ Par exemple :
 
 ## selectedProvider(result) {#selectedProvider(result)}
 
-**Description :** implémentez ce rappel pour recevoir le MVPD actuellement sélectionné et le résultat de l’authentification de l’utilisateur actuel encapsulé dans le paramètre `result`. Le paramètre `result` est un objet avec les propriétés suivantes :
+**Description :** Implémentez ce rappel pour recevoir le MVPD actuellement sélectionné et le résultat de l’authentification de l’utilisateur actuel encapsulé dans le paramètre `result`. Le paramètre `result` est un objet avec les propriétés suivantes :
 
 - **MVPD** MVPD actuellement sélectionné ou valeur nulle si aucun MVPD n’a été sélectionné.
-- **AE\_State** résultat de l’authentification pour l’utilisateur actuel : « Nouvel utilisateur », « Utilisateur non authentifié » ou « Utilisateur authentifié »
+- **AE\_State** Résultat de l’authentification pour l’utilisateur actuel : « Nouvel utilisateur », « Utilisateur non authentifié » ou « Utilisateur authentifié »
 
 **Déclenché par :** [getSelectedProvider()](#getSelProv)
 
